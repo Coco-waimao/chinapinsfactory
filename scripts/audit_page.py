@@ -242,6 +242,79 @@ CONTRAST_JS = r"""
 """
 
 
+BUTTONS_JS = r"""
+(function () {
+  function parse(c) {
+    var m = c.match(/[\d.]+/g);
+    if (!m) return null;
+    return [parseFloat(m[0]), parseFloat(m[1]), parseFloat(m[2]),
+            m.length > 3 ? parseFloat(m[3]) : 1];
+  }
+  function over(fg, bg) {
+    var a = fg[3];
+    return [fg[0]*a + bg[0]*(1-a), fg[1]*a + bg[1]*(1-a), fg[2]*a + bg[2]*(1-a), 1];
+  }
+  function lum(c) {
+    var v = [c[0]/255, c[1]/255, c[2]/255].map(function (x) {
+      return x <= 0.03928 ? x/12.92 : Math.pow((x+0.055)/1.055, 2.4);
+    });
+    return 0.2126*v[0] + 0.7152*v[1] + 0.0722*v[2];
+  }
+  function ratio(a, b) {
+    var l1 = lum(a), l2 = lum(b);
+    return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+  }
+  function bgOf(el) {
+    var node = el;
+    while (node) {
+      var s = getComputedStyle(node);
+      var c = parse(s.backgroundColor);
+      if (c && c[3] > 0) {
+        var stack = [c];
+        var p = node.parentElement;
+        while (p) {
+          var pc = parse(getComputedStyle(p).backgroundColor);
+          if (pc && pc[3] > 0) stack.push(pc);
+          p = p.parentElement;
+        }
+        var acc = stack[stack.length-1];
+        for (var i = stack.length-2; i >= 0; i--) acc = over(stack[i], acc);
+        return acc;
+      }
+      node = node.parentElement;
+    }
+    return [255,255,255,1];
+  }
+  var out = [];
+  var seen = {};
+  var buttons = document.querySelectorAll('.btn');
+  for (var i = 0; i < buttons.length; i++) {
+    var el = buttons[i];
+    if (!el.checkVisibility || !el.checkVisibility({checkVisibilityCSS:true})) continue;
+    var s = getComputedStyle(el);
+    var fg = parse(s.color);
+    if (!fg) continue;
+    var bg = bgOf(el);
+    var f = fg[3] < 1 ? over(fg, bg) : fg;
+    var r = Math.round(ratio(f, bg) * 100) / 100;
+    var text = (el.innerText || '').trim().slice(0, 40);
+    var key = el.className + '|' + text + '|' + s.color;
+    if (seen[key]) continue;
+    seen[key] = true;
+    out.push({
+      tag: el.tagName,
+      cls: el.className,
+      text: text,
+      color: s.color,
+      bg: 'rgb(' + Math.round(bg[0]) + ',' + Math.round(bg[1]) + ',' + Math.round(bg[2]) + ')',
+      ratio: r
+    });
+  }
+  return out;
+})()
+"""
+
+
 def main():
     if len(sys.argv) < 2:
         print('usage: audit_page.py <page.html>')
@@ -294,6 +367,22 @@ def main():
             if it['ratio'] < 4.5 and it['text']:
                 problems.append('%s: CTA text "%s" contrast %.2f below 4.5'
                                 % (rel, it['text'][:40], it['ratio']))
+
+    # page-wide button contrast
+    c.width(1440)
+    c.goto(url)
+    btns = c.evaluate(BUTTONS_JS) or []
+    low = [b for b in btns if b['ratio'] < 4.5 and b['text']]
+    if btns:
+        print('\nbutton contrast across the page (rendered values):')
+        for b in btns:
+            flag = 'LOW ' if b['ratio'] < 4.5 else '    '
+            print('  %s%-40s %-22s on %-18s %6.2f'
+                  % (flag, (b['text'] or '<' + b['tag'] + '>')[:40], b['color'],
+                     b['bg'], b['ratio']))
+    for b in low:
+        problems.append('%s: button "%s" contrast %.2f below 4.5'
+                        % (rel, b['text'][:40], b['ratio']))
 
     # screenshots
     outdir = os.path.join(SITE, '.workbuddy', 'audit')

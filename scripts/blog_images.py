@@ -84,6 +84,11 @@ SLUGS = {
         'blog-print-plates',
         'blog-print-press',
     ],
+    'die-struck': [
+        'blog-struck-relief',
+        'blog-struck-press',
+        'blog-struck-dies',
+    ],
 }
 
 DEFAULT_SLUG = 'quality-check'

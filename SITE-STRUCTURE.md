@@ -1888,7 +1888,7 @@ feed 26 条 / llms.txt 32 URL。
 后转码），其余全绿；36 页、393 张图片引用、FAQPage 21、feed 26 条、
 llms.txt 32 URL、sitemap 34 条、零哑类名、84 处标题交叉校验通过。
 
-### 15.22 第十五篇：Offset printed 胶印工艺专题（2026-11-26）
+### 15.23 第十五篇：Offset printed 胶印工艺专题（2026-11-26）
 
 **文章**：`blog/offset-printed-lapel-pins.html`
 《Offset Printed Lapel Pins: How Full Colour Artwork Changes the Process》
@@ -1928,3 +1928,94 @@ sitemap 35 条 / feed 27 条 / llms.txt 33 URL。
 理由是产品页是规格的唯一来源。
 
 **给 `check.py` 加了第 13 项 `check_tags`**：标签配平检查。
+
+### 15.24 第十六篇《Die Struck Lapel Pins》
+
+`blog/die-struck-lapel-pins.html`，2026-11-30。主词 `die struck lapel pins`。
+
+**为什么是它**：五工艺里 hard/soft enamel 有对比篇、3D die cast 与
+offset printed 各有专题篇，**die struck 是最后一个零覆盖的工艺**。
+站内五工艺对比表、材料页「金属 × 工艺」表、产品页规格块都写了一半，
+博客却没人系统展开。
+
+**独有论据**（别处一个字都没写过）：
+
+- **浮雕是「顶出来」不是「挖出来」**：0.4–1.2 mm 的凸起由 200 吨液压摩擦
+  压机成形，图稿上的线变成凸脊，不是被切出的洞。压铸篇说过「die struck
+  与 3D die cast 的浮雕是成形的不是镂空的」，本篇把这件事展开成
+  「画稿该怎么改」：**没有最小线宽限制**（那是钹平工艺的限制），
+  真正受约束的是**留白和图形尺寸**——拥挤的区域压不到 1.2 mm 深
+- **没有 pierce mark**：浮雕工艺件的画面上没有孔，所以画面内部没有
+  冲切撕裂的边缘
+- **对比度全部来自金属本身**：抛光浮雕 vs 喷砂凹陷，抛光/拉丝/喷砂/做旧/
+  哑光五种表面处理，且「做旧」这类表面必须靠浮雕才成立
+- **没有颜色分离**：整件是同一个金属，颜色这个维度上「零」
+- **实心厚度 1.0–1.5 mm**，比钹平工艺的 0.3 mm 铜 / 0.4 mm 不锈钢厚
+  得多，所以重量、背扣选择都跟着变
+- **模具归档三年**：返单跑原模，无新模具费——这是与胶印篇的分工点
+
+**刻意没写的**：冲压件的质检工序。站内质检工序表只有冲压、抛光、电镀、
+珐琅、装配、打包六道，**没有冲压件专属检查点**，写这个等于编流程。
+
+**接线**：index.html 新文章升头条（原头条降为网格第一张）；blogPost 与
+ItemList 扩到 16 条；全站 Related 扩为「其余 15 篇」；上下文内链进
+process-comparison、custom-enamel-pins 产品页、3d-die-cast-guide、
+plating-finishes-guide；sitemap 36 条 / feed 28 条 / llms.txt 34 URL。
+
+### 15.25 金色底上的文字：全站按钮对比度事故（2026-11-30）
+
+**用户反馈**：「文章末尾这里的字看不清啊，是白色的字，背景也是白色的！修改掉！」
+
+**查出来的比反馈说的更大**。`assets/css/styles.css` 里 `.btn--primary` 一直是
+`background: var(--accent-600); color: #fff`，金色 `#C8A45C` 配白字，
+**对比度 2.35**。这不是文章末尾一个按钮的问题——全站 118 处 `.btn--primary`
+（页头询价按钮、每篇正文里的询价按钮、每篇末尾 CTA、移动端底栏）
+**全部**是这个组合。末端审计脚本当时只查了 `section--ink` 里的按钮，
+所以其余 117 处一直没暴露。
+
+**另一处同类事故**：`.btn--outline` 是给浅色背景设计的（透明底 + `--ink-800`
+文字 + 淡墨边框）。放进 `section--ink` 里，ink 文字直接落进 ink 底板，
+**对比度 1.00**，完全隐形。四个页面中招：`products/custom-enamel-pins.html`、
+`products/custom-metal-swag.html`、`company/factory.html`、
+`guides/bulk-order-guide.html`。`products/request-a-quote.html` 等表单页
+没有 `section--ink` 收尾，**不是缺陷**，`audit_page.py` 对这种情况报
+"no section.section--ink closing CTA found" 属正常。
+
+**修法一：引入语义色 `--on-accent`**，加在 `:root` 与三套皮肤里，
+表示「压在 accent 底色上的前景色」：
+
+| 皮肤 | accent-600 | --on-accent | 对比度 |
+|---|---|---|---|
+| ink（默认，全站在用） | `#C8A45C` | `#06171E` | 7.76 |
+| graphite | `#4A7C94` | `#FFFFFF` | 4.56 |
+| porcelain | `#B4572F` | `#FFFFFF` | 4.83 |
+
+改成写死的 `#fff` 会在换皮肤时重新塌掉——所以颜色走变量，不走字面量。
+
+用到 `--on-accent` 的位置：`.btn--primary`（含 hover）、`.announce__badge`、
+`.mobile-bar a.is-primary`、`.float-cta a:hover`、`::selection`。
+
+**修法二：`.btn--outline` 在深色区块里换浅色描边**，写成上下文规则
+`.section--ink .btn--outline`，不影响它在浅色页面上的原有样子。
+末尾 CTA 三个按钮因此保持层级分明：金色实心 / 幽灵透明 / 浅色描边。
+
+**修法三：加两道守卫**
+
+1. `scripts/check.py` 第 13 项 `check_accent_foreground`（静态）
+   ——凡是用 accent 做背景色的规则，前景不许写死浅色；
+   同时检查每套皮肤都定义了 `--on-accent`。
+   **注意这条规则只抓「写死的浅色前景」**，`--ink-800` 配 `--accent-500`
+   这种合法搭配不报。第一版写得太宽，把 `.card__tag`、`.post-card__flag`
+   全误报了，收紧后才可用。
+2. `scripts/audit_page.py` 增加 `BUTTONS_JS`（动态）
+   ——扫**全页**所有 `.btn`，取 `getComputedStyle` 的实际颜色和背景算对比度，
+   不再只看末尾 CTA。这是本次事故能潜伏这么久的直接原因。
+
+**当前状态**：全站 38 页扫描，低对比度按钮 **0**。
+两处对比度从 2.35 → 7.76、从 1.00 → 15.53。
+
+**教训**：**审计脚本的检查范围决定了缺陷能潜伏多久**。
+原来的检查只覆盖「文章末尾的深色 CTA」，于是页头按钮、移动端底栏、
+中间正文的按钮全部在监控之外。缺陷从 CSS 层扩散到 118 个实例，
+却只因为审计范围窄而没被发现。改配色时要把「全页扫一遍」当默认动作，
+而不是「把审计脚本指到出问题的那一处」。

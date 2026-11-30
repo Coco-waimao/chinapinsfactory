@@ -17,6 +17,7 @@ BLOG = os.path.join(ROOT, 'blog')
 
 # slug -> (title shown in the rail, date shown in the rail)
 ARTICLES = {
+    'die-struck-lapel-pins': ('Die struck pins', '30 Nov 2026'),
     'offset-printed-lapel-pins': ('Offset printed pins', '26 Nov 2026'),
     '3d-die-cast-lapel-pins': ('3D die cast pins', '23 Nov 2026'),
     'lapel-pin-payment-terms-guide': ('Payment terms explained', '18 Nov 2026'),

@@ -668,6 +668,62 @@ def check_classes(pages):
     note(f'class names: {checked} pages checked, every class has a rule')
 
 
+# ------------------------------------------------- 12. accent foreground guard
+def check_accent_foreground(pages):
+    """Accent backgrounds must not carry a hard-coded light foreground.
+
+    Gold (#C8A45C) behind white text renders at 2.35:1. The button still looks
+    like a button, so nothing breaks visibly until someone squints at it. The
+    fix belongs in the stylesheet, not in the markup: one semantic token,
+    --on-accent, carries the readable foreground for every accent surface and
+    each skin decides its own value.
+
+    This guard fails when a rule sets an accent background and then declares a
+    foreground that is not --on-accent.
+    """
+    css_path = os.path.join(SITE, 'assets', 'css', 'styles.css')
+    css = open(css_path, encoding='utf-8').read()
+
+    # --on-accent must exist for every skin that defines an accent.
+    skins = re.findall(r'--accent-600:\s*([^;]+);', css)
+    tokens = re.findall(r'--on-accent:\s*([^;]+);', css)
+    if len(tokens) < len(skins):
+        fail('accent', f'styles.css defines {len(skins)} accent colours but '
+                       f'only {len(tokens)} --on-accent tokens')
+    else:
+        note(f'accent foreground : {len(skins)} skins, every one has --on-accent')
+
+    # Rules that paint an accent background.
+    rules = re.findall(r'([^{}]+)\{([^{}]*)\}', css)
+    # A hard-coded light foreground on an accent background is the defect.
+    # A token-driven foreground such as var(--ink-800) on var(--accent-500)
+    # is a deliberate, readable pairing and must not be flagged.
+    light = re.compile(
+        r'^#(?:fff|ffffff)\b|^white\b|^rgba?\(\s*255\s*,\s*255\s*,\s*255',
+        re.I)
+    bad = []
+    for selector, body in rules:
+        # Only rules that use the accent as a background, not as a text colour.
+        if not re.search(r'background(-color)?\s*:[^;]*var\(--accent-', body):
+            continue
+        fg = re.search(r'(?<!-)\bcolor\s*:\s*([^;]+);', body)
+        if not fg:
+            continue
+        value = fg.group(1).strip()
+        if 'var(--on-accent)' in value:
+            continue
+        if light.match(value):
+            bad.append(f'{selector.strip()}: color: {value}')
+
+    for b in bad:
+        fail('accent', f'styles.css accent background with hard-coded '
+                       f'foreground -> {b}')
+
+    if not bad:
+        note(f'accent foreground : {len(skins)} skins, no hard-coded light '
+             f'foreground on an accent background')
+
+
 # ------------------------------------------------------------ 11. line endings
 def check_tags(pages):
     """Catch unbalanced container tags.
@@ -785,6 +841,7 @@ def main():
     check_classes(pages)
     check_tags(pages)
     check_eol(pages)
+    check_accent_foreground(pages)
     titles_checked = check_titles(pages)
 
     if not QUIET:

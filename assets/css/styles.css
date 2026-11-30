@@ -17,6 +17,7 @@
   --accent-700: #A8863F;
   --accent-600: #C8A45C;
   --accent-500: #D9BC7E;
+  --on-accent: #06171E;
   --accent-300: #EAD7A8;
   --accent-tint: #FBF6EA;
 
@@ -53,6 +54,7 @@
   --accent-700: #3A6679;
   --accent-600: #4A7C94;
   --accent-500: #6FA3BC;
+  --on-accent: #FFFFFF;
   --accent-300: #A9CBDD;
   --accent-tint: #EEF4F7;
 
@@ -89,6 +91,7 @@
   --accent-700: #96421F;
   --accent-600: #B4572F;
   --accent-500: #D0794C;
+  --on-accent: #FFFFFF;
   --accent-300: #EBB694;
   --accent-tint: #FBF1EA;
 
@@ -142,7 +145,7 @@ ul, ol { list-style: none; }
 button { font-family: inherit; }
 table { border-collapse: collapse; width: 100%; }
 
-::selection { background: var(--accent-600); color: #fff; }
+::selection { background: var(--accent-600); color: var(--on-accent); }
 
 :focus-visible {
   outline: 2px solid var(--accent-600);
@@ -271,12 +274,25 @@ p { color: var(--text-2); }
   text-align: center;
   line-height: 1.2;
 }
-.btn--primary { background: var(--accent-600); color: #fff; box-shadow: 0 6px 18px rgba(200, 164, 92, .28); }
-.btn--primary:hover { background: var(--accent-700); transform: translateY(-2px); box-shadow: 0 10px 26px rgba(200, 164, 92, .36); }
+.btn--primary { background: var(--accent-600); color: var(--on-accent); box-shadow: 0 6px 18px rgba(200, 164, 92, .28); }
+.btn--primary:hover { background: var(--accent-700); color: var(--on-accent); transform: translateY(-2px); box-shadow: 0 10px 26px rgba(200, 164, 92, .36); }
 .btn--ink { background: var(--ink-800); color: #fff; }
 .btn--ink:hover { background: var(--ink-900); transform: translateY(-2px); }
 .btn--outline { background: transparent; border-color: var(--line-2); color: var(--ink-800); }
 .btn--outline:hover { border-color: var(--ink-800); background: var(--ink-800); color: #fff; }
+/* The outline button is built for light surfaces. On a dark panel the
+   ink text disappears into the background, so give it the light
+   treatment that .btn--ghost already uses in the same context. */
+.section--ink .btn--outline {
+  background: transparent;
+  border-color: rgba(255, 255, 255, .3);
+  color: #fff;
+}
+.section--ink .btn--outline:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+}
 .btn--light { background: #fff; color: var(--ink-800); }
 .btn--light:hover { background: var(--accent-tint); transform: translateY(-2px); }
 .btn--ghost { background: transparent; border-color: rgba(255,255,255,.3); color: #fff; }
@@ -314,7 +330,7 @@ p { color: var(--text-2); }
 .announce__badge {
   display: inline-block;
   background: var(--accent-600);
-  color: #fff;
+  color: var(--on-accent);
   font-family: 'Manrope', sans-serif;
   font-weight: 800;
   font-size: .68rem;
@@ -1362,7 +1378,7 @@ p { color: var(--text-2); }
   box-shadow: var(--shadow-md);
   border: 1px solid var(--line-dark);
 }
-.float-cta a:hover { background: var(--accent-700); transform: translateY(-3px); }
+.float-cta a:hover { background: var(--accent-700); color: var(--on-accent); transform: translateY(-3px); }
 .float-cta a.is-wa { background: #25D366; border-color: #25D366; color: #fff; }
 
 .mobile-bar {
@@ -1388,7 +1404,7 @@ p { color: var(--text-2); }
   border: 1px solid var(--line);
 }
 .mobile-bar a.is-wa { background: #25D366; border-color: #25D366; color: #fff; }
-.mobile-bar a.is-primary { background: var(--accent-600); border-color: var(--accent-600); color: #fff; }
+.mobile-bar a.is-primary { background: var(--accent-600); border-color: var(--accent-600); color: var(--on-accent); }
 
 /* --------------------------------------------------------------------------
    22. Sub-page hero (category, guide, article, legal pages)
