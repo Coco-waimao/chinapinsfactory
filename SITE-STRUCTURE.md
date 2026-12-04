@@ -2019,3 +2019,66 @@ plating-finishes-guide；sitemap 36 条 / feed 28 条 / llms.txt 34 URL。
 中间正文的按钮全部在监控之外。缺陷从 CSS 层扩散到 118 个实例，
 却只因为审计范围窄而没被发现。改配色时要把「全页扫一遍」当默认动作，
 而不是「把审计脚本指到出问题的那一处」。
+
+### 15.25 第十七篇 blog：定制徽章包装专题（2026-12-04）
+
+`blog/lapel-pin-packaging-guide.html`
+《Custom Lapel Pin Packaging: Five Formats and How to Choose》。
+主词 `custom lapel pin packaging`。7 节 + 7 条 FAQ + 3 张图。
+
+**为什么是它**：五工艺专题全部写完之后，五篇工艺文已经把「做一枚徽章」讲透了，
+但**「这枚徽章怎么到达货架」这条线全站散在五处却从没成篇**：
+`guides/bulk-order-guide.html` 有一节、`blog/lapel-pin-cost-factors-guide.html`
+有一段、`blog/club-and-team-lapel-pins.html` 有一张表、
+`blog/how-to-order-custom-lapel-pins-from-china.html` 提了盲投、
+`guides/faq.html` 有一个问答条目。买家要读完五处才能拼出全貌。
+
+**主词零占用**：`products/backings.html` 占的是「背扣」，
+`guides/bulk-order-guide.html` 占的是「批量下单」，包装这个词全站没被占过。
+
+**独有论据**（别处一个字都没有）：
+
+- **五种包装的完整决策表**：polybag / 吸塑背卡 / 你的印刷吊卡+条码 /
+  带内衬礼盒 / 散装出口箱。站内其他地方只列过四种（成本篇说四种，
+  漏了 bulk carton），本篇按多数派口径写五种
+- **「看最后一双手」的选择规则**：单件零售上架要卡，批量进自己仓库不用卡，
+  套装与系列进礼盒。这条规则站内从未被表述过
+- **盲投（blind drop-ship）的理由**：箱单、装箱单、文件全印你的品牌，
+  不出现工厂名——站内只在两篇博客各提一句，从没解释过这对分销商为什么重要
+- **背卡与吊卡的功能差别**：背卡承载徽章，吊卡悬挂徽章
+- **包装与数量档位的对应**：小批量吸塑/背卡、中批量吸塑或吊卡或散装、
+  大批量散装出口箱
+- **包装为什么单独报价**：站内原话「a real cost and a real decision」，
+  不是四舍五入的零头，所以不进单价
+
+**刻意没写的**：包装单价、纸板克重、箱型尺寸、条码制式（GS1/EAN）。
+站内没有任何依据，写了就是编。
+
+**接线**：blog/index.html 新文章升头条（原头条降为网格第一张）；
+blogPost 与 ItemList 扩到 17；全站 Related 扩为「其余 16 篇」；
+上下文内链进 bulk-order-guide（包装章节末尾）、
+club-and-team-lapel-pins（packing 章节）、lapel-pin-cost-factors-guide；
+sitemap 37 条 / feed 29 条 / llms.txt 35 URL。
+
+**口径提示**：成本篇与 FAQ 说的是「四种格式」，bulk guide 与社团篇说的是
+「五种」。**本篇用五种**（含 bulk carton），因为 bulk guide 的数量档位表
+明确把 bulk carton 列为独立格式，且五种在两处出现、四种在两处出现。
+成本篇与 FAQ 的「四种」是漏列，不在本文改动范围内。
+
+**踩坑记录**：
+
+- **模板整页复制时，`<head>` 里还有三段 JSON-LD**。我第一次做 head 替换时
+  把 `<title>` 到 `</head>` 整段换掉，**连带把三段 JSON-LD 删了**，
+  后面按「找 FAQPage 再往前找 script 标签」的思路就永远找不到锚点。
+  正解：**整段重建 head**，三段 JSON-LD 各自手写，不要试图在替换后的
+  文档里找位置
+- **可见 FAQ 区块在 `article__body` 里面**。第 4 步整块替换 article__body
+  时把它一起替换掉了，第 6 步再去找 `<h2 id="questions">` 自然找不到。
+  正解：**FAQ 的可见区块跟着 BODY 一起生成**，不要当成独立的补丁步骤
+- **`@id` 那行末尾的逗号漏了**，`json.loads` 直接报
+  `Expecting ',' delimiter: line 6 column 3`。手写 JSON-LD 时逐行数逗号
+- **行尾**：BODY 字符串在脚本里是 LF，写文件前要统一转 CRLF，
+  否则 `check.py` 的 `check_eol` 报 mixed line endings
+- **内链补丁的匹配串别带尾随换行**。三引号多行串末尾的 `
+          `
+  之类空白会跟着进匹配，导致 count 为 0。改成**单行锚点**更稳

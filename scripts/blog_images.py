@@ -84,6 +84,11 @@ SLUGS = {
         'blog-print-plates',
         'blog-print-press',
     ],
+    'packaging': [
+        'blog-packaging-formats',
+        'blog-packaging-blister',
+        'blog-packaging-carton',
+    ],
     'die-struck': [
         'blog-struck-relief',
         'blog-struck-press',
