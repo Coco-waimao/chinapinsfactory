@@ -84,6 +84,11 @@ SLUGS = {
         'blog-print-plates',
         'blog-print-press',
     ],
+    'colour': [
+        'blog-colour-reference',
+        'blog-colour-dispensing',
+        'blog-colour-panel',
+    ],
     'packaging': [
         'blog-packaging-formats',
         'blog-packaging-blister',

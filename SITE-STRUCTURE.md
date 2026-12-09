@@ -2082,3 +2082,61 @@ sitemap 37 条 / feed 29 条 / llms.txt 35 URL。
 - **内链补丁的匹配串别带尾随换行**。三引号多行串末尾的 `
           `
   之类空白会跟着进匹配，导致 count 为 0。改成**单行锚点**更稳
+
+### 15.26 第十八篇 blog：颜色匹配专题（2026-12-09）
+
+`blog/lapel-pin-colour-matching.html`
+《Custom Lapel Pin Colour Matching: How the Colour Is Actually Fixed》。
+主词 `custom lapel pin colour matching`。7 节 + 7 条 FAQ + 3 张图。
+
+**为什么是它**：**颜色这条线全站散落在 11 个页面，从来没有成篇**。
+图稿篇有一小节、电镀篇有一个 FAQ 和一段、工艺对比页有一行、
+质检篇有两段和一张图、club 篇、hard-vs-soft、offset、die-struck、
+design-file-specs、factory 页、FAQ 各有几句。买家想知道
+「我给了 Pantone 号，凭什么收到的颜色不一样」，得读完六七个地方
+才能拼出答案。
+
+**主词零占用**：17 篇博客主词与 12 个产品/规格页主词里，
+没有任何一条是颜色。`products/plating-finishes.html` 占的是
+「镀层有哪些」，本篇占的是「颜色怎么被定下来、怎么被比、返单为什么还能对上」。
+
+**独有论据**（别处一个字都没有的完整链条）：
+
+- **屏幕色 ≠ 实物色**：屏幕是光源，文件在别的显示器别的房间做过，
+  整条链上没有任何一处是测量
+- **珐琅色与电镀色走两套判定**：珐琅是液体颜料对 Pantone 参考、
+  校准线上容一个 step；电镀色是金属本身的颜色，对**实物参考件**判，
+  因为展厅灯下正确的金在日光下发绿、暖光下发橙
+- **「上限不是颜色数，是每个色块的尺寸」**：可见边 0.3–0.4 mm，
+  两色相接要留 0.3 mm 裸金属，因为研磨时釉料会移动
+- **各工艺色数上限的成因**：硬珐琅研磨成薄膜 → 4 个；软珐琅不磨 → 6 个；
+  压铸实色喷漆 → 1 个 step；胶印 CMYK 不设限，对的是文件打样
+- **参照物整批保留、不在每批开始重新调漆**：这是返单两年后颜色还能对上的原因
+- **24 台点胶机器人 + 18 名手工上色**：后者专做针探不到的凹槽，
+  机器人与人手必须用同一种材料，否则一件读成两个颜色
+- **批量色差靠 rack-to-rack 对标准板**，单件靠对已批样品；
+  三道关口各查什么
+- **为什么留样**：批次到达时，样品是你手上唯一「你批准过什么」的物证
+
+**刻意没写的**：具体色值/色号表（那是产品页与电镀篇的活）、
+Pantone 版权或代工色卡价格、「绝对无色差」这类承诺、
+镀层颜色的数值容差（站内只说「实物参考件」，没有量化指标）。
+
+**接线**：blog/index.html 新文章升头条（原头条降为网格第一张）；
+blogPost 与 ItemList 扩到 18；全站 Related 扩为「其余 17 篇」；
+上下文内链进 lapel-pin-plating-finishes-guide（两套颜色体系段末）、
+lapel-pin-artwork-guide（屏幕色图注）、lapel-pin-quality-inspection-guide
+（颜色检查图注）；sitemap 38 条 / feed 30 条 / llms.txt 36 URL。
+
+**踩坑记录**：
+
+- **目录（TOC）切片要含闭合标签**。切 `out[start:find('</nav>')]` 会漏掉
+  `</nav>`，替换后变成两个连续 `</nav>`，`check.py` 的 `check_tags`
+  立刻报「`</nav>` closes `<aside>`」。正解：切片终点用
+  `find('</nav>') + len('</nav>')`
+- **接线脚本必须自己统一行尾**。`io.open(..., 'w', newline='')` 把脚本里
+  的 LF 原样写进 CRLF 文件，`check.py` 第 1 项直接拦下。
+  正解：在写入前统一 `s.replace('\r\n', '\n').replace('\n', '\r\n')`，
+  写在 save() 里，一次解决所有文件
+- **`related_sync.py` 与 `blog_images.py` 是 LF，XML 与 TXT 是 CRLF**。
+  改这两个脚本时用 `newline='\n'` 写，别混
