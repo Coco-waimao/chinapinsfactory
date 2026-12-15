@@ -89,6 +89,11 @@ SLUGS = {
         'blog-colour-dispensing',
         'blog-colour-panel',
     ],
+    'tooling': [
+        'blog-tooling-cnc',
+        'blog-tooling-archive',
+        'blog-tooling-proof',
+    ],
     'packaging': [
         'blog-packaging-formats',
         'blog-packaging-blister',

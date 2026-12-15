@@ -2140,3 +2140,83 @@ lapel-pin-artwork-guide（屏幕色图注）、lapel-pin-quality-inspection-guid
   写在 save() 里，一次解决所有文件
 - **`related_sync.py` 与 `blog_images.py` 是 LF，XML 与 TXT 是 CRLF**。
   改这两个脚本时用 `newline='\n'` 写，别混
+
+### 15.27 第十九篇 blog：工装与模具专题（2026-12-15）
+
+`blog/lapel-pin-tooling-guide.html`
+《Custom Lapel Pin Tooling: Who Owns the Mould and What It Costs You》。
+主词 `custom lapel pin tooling`。6 节 + 7 条 FAQ + 3 张图，正文约 3000 词。
+
+**为什么是它**：**「模具归谁」这条线在站内散落在 10 个以上页面，从来没有成篇**。
+bulk-order-guide 有模具类型与归档政策、factory 页有 22 台 CNC 与 0.01 mm、
+design-file-specs 有「开模前改免费、开模后改要重开」、
+faq 有样品与交期口径、factory-vs-trading 有「问清楚模具在谁手里」、
+cost-factors 把模具列为报价构成之一、3d-die-cast 与 die-struck 各提了模具复杂度、
+club-and-team 提了返单不重复付模具费。买家问「模具费算谁的、返单还要再付吗、
+改了图模具是不是白做了」，得读完六七个地方才拼得出答案。
+
+**主词零占用**：18 篇博客主词与 12 个产品/规格页主词里，
+没有任何一条是模具或工装。`products/samples.html` 占的是「样品」，
+`products/materials.html` 占的是「基础金属」，本篇占的是「工具本身的属性与归属」。
+
+**独有论据**（别处一个字都没有的完整链条）：
+
+- **模具是钢制负模，不是描摹的样板也不是橡胶头印模**：
+  徽章压进负模，模上的凹陷与凸起变成徽章的凸起与凹陷
+- **精度靠机器保证**：22 台 CNC engraving centres、SKD11 硬化钢、0.01 mm 切削公差、
+  EDM 处理内角（EDM = electrical discharge machining，旋转刀具到不了的内角只能靠它）
+- **三种工具不可互换**：冲压模（硬/软珐琅与冲压件）、压铸模（3D、两片、带活动件与内镂空）、
+  印刷版（胶印，完全不涉及钢模）
+- **一个设计一个尺寸一个模具**：第二个尺寸要第二副模，因为切深随尺寸变，
+  同一副钢模扛不住两个尺寸 —— 这条解释了为什么不同尺寸常常要排两次
+- **工具是订单里唯一不随数量缩放的成本**：付一次、按数量摊薄，
+  所以同一设计量越大摊得越薄 —— 这是把模具单独列一行而不是并进单价的理由
+- **「先看实物再开钢」是流程在保护买家**：CAD 稿免费、12 小时返回、
+  proof 阶段的修改属免费服务、**批准 proof 之前不收模具费**、
+  之后改图 = 新模 + 新费用 + 新一轮生产
+- **档案不只是保管，是复购机制**：模具按设计归档三年，
+  复购直接从生产开始（没有 re-tooling 阶段、也不收模具费），
+  颜色与尺寸因此能对上首单
+- **「模具在谁手里」是对供应商最硬的一问**：工厂答不上模具存在哪、存多久，
+  就说明工具不在他手上 —— 这是「谁在替你保管工具」而不是「工具归谁」的区别
+- **交期是分阶段的**：CAD 稿 12 小时 → 批准 → 切模 → 样品 3–5 天 →
+  量产 7–10 工作日（可做 5 天 rush，视产能窗口）→ 运输
+- **胶印没有钢模**：印刷版按图制备，所以跳过整个切模阶段，
+  交期最短 5–7 天 —— 这是「哪种工艺省工具」的答案
+- **样品与模具的关系**：样品在与量产同一副模具上做，
+  所以「批准了什么」就是「会做出什么」；样品费在转量产时抵扣
+
+**刻意没写的**：模具费的具体金额与区间（站内只说「单独一行、按数量摊薄」，
+没有公开价目）、EDM 的具体电压/放电参数、SKD11 的热处理温度曲线、
+模具的标准寿命次数、归档三年之外的续存政策。
+
+**接线**：blog/index.html 新文章升头条（原头条降为网格第一张）；
+blogPost 与 ItemList 扩到 19；全站 Related 扩为「其余 18 篇」；
+上下文内链进 guides/bulk-order-guide（模具政策块后）、
+blog/factory-vs-trading-company（模具归属段末）、
+company/factory.html（Tooling workshop 卡片）；
+sitemap 39 条 / feed 31 条 / llms.txt 37 URL。
+
+**踩坑记录**：
+
+- **`.format()` 会被 JSON-LD 里的花括号吃掉**。`"mainEntityOfPage": { "@type": ... }`
+  这类字面量放在 `.format()` 的模板串里会直接抛 `KeyError: '\n    "@type"'`。
+  正解：模板串里用 `__SLUG__` / `__TITLE__` 这类占位符，
+  写完之后 `.replace()` 逐个替换，不让 format 碰花括号
+- **`.replace()` 掉 `</title>` 会连带吃掉 meta 的闭合符**。
+  把 `content="{title}</title>` 当替换模板，结果 og:title 变成
+  `content="标题` —— 引号和尖括号都没了，`check.py` 的 `check_titles` 报
+  「og:title differs from the article title」。正解：模板写成 `content="{title}"`，
+  不要把 `</title>` 放进替换串
+- **接线脚本必须可重入**。上一轮跑到一半失败会留下半成品，
+  重跑时 `assert n == 1` 会在已完成的那步直接挂掉。正解：
+  写之前先判断目标标记是否已在文件里，已在就跳过那一步
+- **站内卡片的正文是 `<li>` / `<p class="card__text">` 结构，
+  不是 dt/dd**。批量加链接前先 `grep -n -B2 -A2` 看真实缩进与标签，
+  否则 old 串永远匹配不上
+- **母版文件名必须与 `blog_images.py` 的映射一致**。脚本按显式映射
+  「母版名 → 输出名」一一对应，输入名和输出名是同一个字符串。
+  母版叫 `tooling-cnc.png` 而映射写 `blog-tooling-cnc` 时，
+  脚本报 `master missing`——它找的是 `blog-tooling-cnc.jpg/png`。
+  正解：**在生成母版时就按输出名命名**（`blog-tooling-cnc.png`），
+  别等转码时才改名
