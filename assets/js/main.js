@@ -32,6 +32,43 @@
 
   ready(function () {
 
+    /* ---------------------------------------------------- 0. Scroll & reveal */
+    var header = document.querySelector('.header');
+    var floatCta = document.querySelector('.float-cta');
+    if (header || floatCta) {
+      var syncScroll = function () {
+        if (header) { header.classList.toggle('is-scrolled', window.scrollY > 18); }
+        if (floatCta) { floatCta.classList.toggle('is-shown', window.scrollY > 360); }
+      };
+      syncScroll();
+      window.addEventListener('scroll', syncScroll, { passive: true });
+    }
+
+    var heroStage = document.getElementById('heroStage');
+    if (heroStage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      heroStage.addEventListener('mousemove', function (e) {
+        var r = heroStage.getBoundingClientRect();
+        var x = ((e.clientX - r.left) / r.width) * 100;
+        var y = ((e.clientY - r.top) / r.height) * 100;
+        heroStage.style.setProperty('--mx', x.toFixed(1) + '%');
+        heroStage.style.setProperty('--my', y.toFixed(1) + '%');
+      }, { passive: true });
+    }
+
+    var reveals = document.querySelectorAll('.reveal');
+    if (reveals.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('js-ready');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px 120px 0px', threshold: 0.01 });
+      reveals.forEach(function (el) { io.observe(el); });
+    }
+
     /* ---------------------------------------------------------- 1. Navigation */
     var navToggle = document.getElementById('navToggle');
     var nav = document.getElementById('mainNav');
@@ -252,6 +289,36 @@
       setText('outBacking', state.qty === '1' ? 'Sample, polybagged' : 'Butterfly clutch, polybagged');
       setText('outQc', '100% piece by piece');
       setText('outLead', lead);
+
+      /* Live metallic pin medallion preview */
+      var pinDisc = document.getElementById('pinDisc');
+      var pinEmblem = document.getElementById('pinEmblem');
+      if (pinDisc) {
+        var FINISH_MAP = {
+          'Shiny 24K gold': { bg: 'linear-gradient(135deg, #F6E4A7 0%, #C9A24B 48%, #7C5B1A 100%)', stroke: '#E8CC82' },
+          'Matte 24K gold': { bg: 'linear-gradient(135deg, #DEC57D 0%, #B89445 55%, #8A6B29 100%)', stroke: '#D8BC73' },
+          'Antique gold': { bg: 'linear-gradient(135deg, #B8964C 0%, #7A5C22 55%, #46320F 100%)', stroke: '#B8964C' },
+          'Silver': { bg: 'linear-gradient(135deg, #FFFFFF 0%, #C5CCD1 48%, #6D767D 100%)', stroke: '#DCE2E6' },
+          'Brushed silver': { bg: 'linear-gradient(135deg, #DCE1E4 0%, #A9B1B7 55%, #717A80 100%)', stroke: '#CFD6DA' },
+          'Black nickel': { bg: 'linear-gradient(135deg, #5A6268 0%, #24292D 48%, #0B0D0F 100%)', stroke: '#9AA3AA' },
+          'Matte black nickel': { bg: 'linear-gradient(135deg, #3D4348 0%, #1F2326 55%, #111315 100%)', stroke: '#879097' },
+          'Rose gold': { bg: 'linear-gradient(135deg, #F5D2C6 0%, #C98672 48%, #7D4838 100%)', stroke: '#E9B7A7' },
+          'Copper': { bg: 'linear-gradient(135deg, #E8B18E 0%, #B86B43 48%, #6E391D 100%)', stroke: '#DDA17B' },
+          'Antique brass': { bg: 'linear-gradient(135deg, #BFA15F 0%, #7F652D 55%, #473614 100%)', stroke: '#C6AA6A' },
+          'Antique silver': { bg: 'linear-gradient(135deg, #BFC5C9 0%, #798187 55%, #3E4448 100%)', stroke: '#C6CCD0' },
+          'Matte ruthenium': { bg: 'linear-gradient(135deg, #6E7478 0%, #41464A 55%, #23272A 100%)', stroke: '#A8B0B5' }
+        };
+        var SIZE_SCALE = { '0.75': 0.78, '1.00': 0.9, '1.25': 0.98, '1.50': 1.06, '1.75': 1.13, '2.00': 1.2 };
+        var fm = FINISH_MAP[state.finish] || FINISH_MAP['Shiny 24K gold'];
+        var sc = SIZE_SCALE[state.size] || 0.9;
+        pinDisc.style.background = fm.bg;
+        pinDisc.style.transform = 'scale(' + sc + ')';
+        pinDisc.classList.toggle('is-soft', state.process === 'soft-enamel');
+        pinDisc.classList.toggle('is-metal', state.process === 'die-struck');
+        pinDisc.classList.toggle('is-3d', state.process === '3d-die-cast');
+        pinDisc.classList.toggle('is-print', state.process === 'offset-print');
+        if (pinEmblem) { pinEmblem.style.color = fm.stroke; }
+      }
 
       // 把当前规格同步到表单隐藏字段，提交时随询价一起发给工厂。
       setValue('specProcess', p.label);
