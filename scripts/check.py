@@ -418,7 +418,7 @@ def check_crumbs(pages):
             if f'>{label}</a>' in body:
                 fail('crumbs', f'{r}: hub breadcrumb links to itself')
         else:
-            if f'<a href="index.html">{label}</a>' not in body:
+            if f'<a href="/{d}/">{label}</a>' not in body and f'<a href="index.html">{label}</a>' not in body:
                 fail('crumbs', f'{r}: breadcrumb does not link to the {d}/ hub page')
             if body.count('aria-current="page"') != 1:
                 fail('crumbs', f'{r}: breadcrumb must have exactly one current item')
@@ -551,12 +551,17 @@ def nav_signature(base_rel, text):
     block = m.group(1)
 
     def target(href):
-        """Repo-relative path a relative href points at."""
+        """Repo-relative path a relative or root-relative href points at."""
         path = href.split('#')[0].split('?')[0]
         if not path:
             return ''
-        candidate = os.path.normpath(os.path.join(
-            os.path.dirname(os.path.join(SITE, base_rel)), path))
+        if path.startswith('/'):
+            candidate = os.path.normpath(os.path.join(SITE, path.lstrip('/')))
+        else:
+            candidate = os.path.normpath(os.path.join(
+                os.path.dirname(os.path.join(SITE, base_rel)), path))
+        if os.path.isdir(candidate):
+            candidate = os.path.join(candidate, 'index.html')
         return rel(candidate).replace('\\', '/')
 
     # top level entries, in document order

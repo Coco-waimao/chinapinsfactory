@@ -109,11 +109,16 @@ def nav_targets():
 
 
 def rel_href(page_rel, target):
-    """Relative href from a page to a target, in the site's own style."""
+    """Canonical href from a page to a target (clean directory URLs for hubs)."""
+    norm = target.replace('\\', '/')
+    if norm == 'index.html':
+        return '/'
+    if norm.endswith('/index.html'):
+        return '/' + norm[:-len('index.html')]
     page_dir = os.path.dirname(page_rel).replace('\\', '/')
     if not page_dir:
-        return target
-    rel = os.path.relpath(target.replace('\\', '/'), page_dir)
+        return norm
+    rel = os.path.relpath(norm, page_dir)
     return rel.replace('\\', '/')
 
 
