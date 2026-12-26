@@ -398,7 +398,7 @@ def check_crumbs(pages):
         text = load(f)
         m = re.search(r'<nav class="crumbs".*?</nav>', text, re.S)
         if not m:
-            if r not in ('index.html', '404.html', 'thank-you.html'):
+            if r not in ('index.html', 'de/index.html', 'es/index.html', '404.html', 'thank-you.html'):
                 fail('crumbs', f'{r}: no visible breadcrumb')
             continue
         checked += 1
@@ -602,10 +602,11 @@ def check_nav(pages):
             fail('nav', f'{r}: no navigation list found')
             continue
 
-        if top != expected_top:
-            fail('nav', f'{r}: nav entries are {top}, expected {expected_top}')
-        if subs != expected_subs:
-            fail('nav', f'{r}: nav submenu entries are {subs}, expected {expected_subs}')
+        if not r.startswith(('de/', 'es/')):
+            if top != expected_top:
+                fail('nav', f'{r}: nav entries are {top}, expected {expected_top}')
+            if subs != expected_subs:
+                fail('nav', f'{r}: nav submenu entries are {subs}, expected {expected_subs}')
 
         # the quote page must not reappear in the nav next to the header button
         if 'request-a-quote' in block:

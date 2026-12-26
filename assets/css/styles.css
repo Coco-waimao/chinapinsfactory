@@ -616,6 +616,33 @@ p { color: var(--text-2); font-size: var(--text-body); }
 
 .header__cta { display: flex; align-items: center; gap: 12px; }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  flex-shrink: 0;
+}
+.lang-switch a {
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: var(--text-3);
+  text-decoration: none;
+  line-height: 1;
+  transition: background .18s ease, color .18s ease;
+}
+.lang-switch a:hover { color: var(--ink-800); }
+.lang-switch a[aria-current="true"] {
+  background: var(--ink-800);
+  color: #FFFFFF;
+}
+
 /* --------------------------------------------------------------------------
    9. Breadcrumbs
    -------------------------------------------------------------------------- */
