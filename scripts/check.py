@@ -382,7 +382,7 @@ DIR_LABELS = {
     'products': 'Products',
     'guides': 'Guides',
     'company': 'Company',
-    'blog': 'Journal',
+    'blog': 'Blog',
 }
 
 
