@@ -544,7 +544,7 @@ def nav_signature(base_rel, text):
     would fail on the relative prefix alone, because a page in products/
     writes ../guides/index.html where the homepage writes guides/index.html.
     """
-    m = re.search(r'<nav class="nav" id="mainNav" aria-label="Primary">(.*?)</nav>',
+    m = re.search(r'<nav class="nav" id="mainNav" aria-label="[^"]*">(.*?)</nav>',
                   text, re.S)
     if not m:
         return None, None, None
