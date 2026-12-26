@@ -516,12 +516,12 @@ p { color: var(--text-2); font-size: var(--text-body); }
    anchor is invalid markup. On a mouse device the caret is hidden, because
    the pointer opens the menu on its own. */
 .nav__caret {
-  display: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  margin-left: 1px;
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
   padding: 0;
   border: 0;
   background: none;
@@ -532,19 +532,14 @@ p { color: var(--text-2); font-size: var(--text-body); }
 }
 .nav__caret:hover { color: var(--ink-800); }
 .nav__caret-icon {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: rotate(45deg) translate(-1px, -1px);
   transition: transform .2s ease;
 }
-.nav__item.is-open > .nav__caret-icon { transform: rotate(-135deg) translate(-1px, -1px); }
-
-/* A device with no pointer cannot hover, so the caret is the only way in. */
-@media (hover: none) {
-  .nav__caret { display: inline-flex; }
-}
+.nav__item.is-open .nav__caret-icon { transform: rotate(-135deg) translate(-1px, -1px); }
 
 .nav__menu {
   margin: 0;
@@ -601,6 +596,10 @@ p { color: var(--text-2); font-size: var(--text-body); }
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+  }
+  .nav__item--group:hover:not(.is-closed) .nav__caret-icon,
+  .nav__item--group:focus-within:not(.is-closed) .nav__caret-icon {
+    transform: rotate(-135deg) translate(-1px, -1px);
   }
   /* A click on the caret closes a panel the pointer is still hovering over,
      so the closed state has to outrank the hover and focus states. It is
@@ -2497,7 +2496,7 @@ p { color: var(--text-2); font-size: var(--text-body); }
    dropdown, which is 230px wide, then ends 1px outside the screen and the
    page scrolls sideways. The mobile action bar carries the quote button
    below 860px, so nothing is lost. */
-@media (max-width: 880px) {
+@media (max-width: 860px) {
   .header__cta { visibility: hidden; }
 }
 

@@ -49,7 +49,10 @@ NAV_GROUPS = [
         'children': [
             ('products/custom-enamel-pins.html', 'Custom enamel pins'),
             ('products/custom-metal-swag.html', 'Challenge coins, medals and swag'),
-            ('products/custom-metal-badges.html', 'Custom metal badges'),
+            ('products/custom-metal-badges.html', 'Custom metal and magnetic badges'),
+            ('products/materials.html', 'Base metals and materials'),
+            ('products/plating-finishes.html', 'Plating finishes (12 options)'),
+            ('products/backings.html', 'Pin backings and clutches'),
             ('products/samples.html', 'Samples and prototyping'),
         ],
     },
@@ -60,7 +63,7 @@ NAV_GROUPS = [
         'children': [
             ('guides/bulk-order-guide.html', 'How to order in bulk from China'),
             ('guides/design-file-specs.html', 'Design file specifications'),
-            ('guides/process-comparison.html', 'Five processes, side by side'),
+            ('guides/process-comparison.html', 'Compare 5 pin processes'),
             ('guides/faq.html', 'Frequently asked questions'),
         ],
     },
@@ -77,7 +80,7 @@ NAV_GROUPS = [
 
 # Flat entries: (path, label)
 NAV_FLAT = [
-    ('blog/index.html', 'Journal'),
+    ('blog/index.html', 'Blog'),
 ]
 
 # Pages that are deliberately not in the menu.
