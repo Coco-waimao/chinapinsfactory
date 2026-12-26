@@ -1767,21 +1767,35 @@ p { color: var(--text-2); font-size: var(--text-body); }
    and the date keeps a shortened month, so the line stays on one row
    instead of wrapping the date into a stack of fragments. */
 .post-grid .post-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 4px 8px;
-  font-size: .66rem;
-  letter-spacing: .06em;
+  gap: 6px 10px;
+  font-size: .74rem;
+  letter-spacing: .04em;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.post-grid .post-card__meta > span:first-child {
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--accent-700);
 }
 .post-grid .post-card__meta > span[aria-hidden="true"] { display: none; }
 .post-grid .post-card__meta > span:last-child { display: none; }
-/* the full date is kept for the machine readable datetime attribute and
-   for assistive technology, but the short form is what gets painted */
 .post-grid .post-card__meta > time {
-  font-size: 0;
+  font-size: .74rem;
+  font-weight: 500;
+  color: var(--text-3);
+  letter-spacing: 0;
+  white-space: nowrap;
 }
-.post-grid .post-card__meta > time::after {
-  content: attr(data-short);
-  font-size: .66rem;
+.post-card--lead .post-card__meta > time,
+.post-card--lead .post-card__meta > span:last-child {
+  color: var(--text-3);
+  font-weight: 500;
 }
 
 .post-card__flag {
