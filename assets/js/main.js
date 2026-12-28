@@ -430,6 +430,13 @@
           });
         }).then(function (result) {
           if (result.ok && result.data && result.data.success) {
+            if (typeof window.gtag === 'function') {
+              window.gtag('event', 'generate_lead', {
+                form_id: pair.formId || form.id || 'rfq',
+                page_language: document.documentElement.lang || 'en',
+                process: payload.process || ''
+              });
+            }
             show(success);
             form.reset();
             // reset() 会清空隐藏字段，规格表单需要把规格重新写回去
@@ -450,6 +457,23 @@
           }
         });
       });
+    });
+
+    /* ------------------------------------------- GA4 B2B contact click tracking */
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || typeof window.gtag !== 'function') { return; }
+      var href = a.getAttribute('href') || '';
+      var method = '';
+      if (href.indexOf('wa.me/') !== -1) { method = 'whatsapp'; }
+      else if (href.indexOf('mailto:') === 0) { method = 'email'; }
+      else if (href.indexOf('tel:') === 0) { method = 'phone'; }
+      if (method) {
+        window.gtag('event', 'contact_click', {
+          method: method,
+          page_language: document.documentElement.lang || 'en'
+        });
+      }
     });
 
   });
